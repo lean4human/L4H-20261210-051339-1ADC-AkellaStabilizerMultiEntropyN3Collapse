@@ -1,0 +1,125 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $N\\in\\mathbb N$ and let $\\psi:(\\{0,1\\}^N)\\to\\mathbb C$ be a normalized pure qubit stabilizer state. Assign each qubit to one of the four labelled parties $A,B,C,D$, allowing empty parties.",
+      "id": "domain",
+      "lean_fragment": "  ∀ (N : ℕ) (party : Fin N → Fin 4) (ψ : (Fin N → Fin 2) → ℂ),\n    AkellaCollapse.StabilizedBy AkellaCollapse.pauliSet ψ → (∑ x : Fin N → Fin 2, ‖ψ x‖ ^ 2) = 1 →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The normalization is $\\sum_{x\\in\\{0,1\\}^N}|\\psi(x)|^2=1$. The stabilizer condition means that $\\psi\\ne 0$ and the common $+1$ eigenspace of finitely many tensor products of single-qubit matrices in $\\{1,-1,i,-i\\}\\cdot\\{I,X,Y,Z\\}$ is precisely the complex line spanned by $\\psi$.",
+      "id": "stabilizer",
+      "lean_fragment": "def AkellaCollapse.qubitX : AkellaCollapse.QubitMatrix := !![0, 1; 1, 0]\n\ndef AkellaCollapse.qubitZ : AkellaCollapse.QubitMatrix := !![1, 0; 0, -1]\n\nnoncomputable def AkellaCollapse.qubitY : AkellaCollapse.QubitMatrix :=\n  Complex.I • (AkellaCollapse.qubitX * AkellaCollapse.qubitZ)\n\n/-- The single-qubit identity and Pauli matrices with phases ±1 and ±i. -/\nnoncomputable def AkellaCollapse.pauliSet : Set AkellaCollapse.QubitMatrix :=\n  {A | ∃ c ∈ ({1, -1, Complex.I, -Complex.I} : Set ℂ),\n    A = c • (1 : AkellaCollapse.QubitMatrix) ∨\n      A = c • AkellaCollapse.qubitX ∨\n      A = c • AkellaCollapse.qubitY ∨\n      A = c • AkellaCollapse.qubitZ}\n\n/-- Tensor product of single-qubit operators in the computational basis. -/\ndef AkellaCollapse.tensorOp {N : ℕ} (M : Fin N → AkellaCollapse.QubitMatrix) :\n    Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ :=\n  Matrix.of fun x y => ∏ i, M i (x i) (y i)\n\n/-- A nonzero state whose span is the common +1 eigenspace of finitely many Pauli words. -/\ndef AkellaCollapse.StabilizedBy {N : ℕ}\n    (S : Set AkellaCollapse.QubitMatrix) (ψ : (Fin N → Fin 2) → ℂ) : Prop :=\n  ψ ≠ 0 ∧ ∃ (k : ℕ) (O : Fin k → Fin N → AkellaCollapse.QubitMatrix),\n    (∀ a i, O a i ∈ S) ∧\n    ∀ w, (∀ a, AkellaCollapse.tensorOp (O a) *ᵥ w = w) ↔ ∃ c : ℂ, w = c • ψ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Use the replica convention of Appendix A. For an assignment $c:\\{1,\\ldots,N\\}\\to\\{1,\\ldots,q\\}$ and positive integer $n$, let $R=(\\mathbb Z/n\\mathbb Z)^{q-1}$, with the exponent understood as natural-number subtraction. Let $t_j$ add $1$ in coordinate $j$ for $j<q$, and let $t_q$ be the identity. Write $x_r\\in\\{0,1\\}^N$ for the computational-basis label of replica $r\\in R$. Then",
+      "id": "replica-shifts",
+      "lean_fragment": "def AkellaCollapse.shift (n q : ℕ) (c : Fin q) (r : Fin (q - 1) → ZMod n) :\n    Fin (q - 1) → ZMod n :=\n  fun i => if (i : ℕ) = (c : ℕ) then r i + 1 else r i",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$Z_n^{(q)}(c;\\psi)=\\sum_{x:R\\to\\{0,1\\}^N}\\prod_{r\\in R}\\overline{\\psi(x_r)}\\,\\psi\\big((x_{t_{c(u)}(r)}(u))_{u=1}^N\\big).$$",
+      "id": "replica-contraction",
+      "lean_fragment": "noncomputable def AkellaCollapse.Z (n q : ℕ) [NeZero n] {N : ℕ} (col : Fin N → Fin q)\n    (ψ : (Fin N → Fin 2) → ℂ) : ℂ :=\n  ∑ x : (Fin (q - 1) → ZMod n) → Fin N → Fin 2,\n    ∏ r : Fin (q - 1) → ZMod n,\n      star (ψ (x r)) * ψ (fun u => x (AkellaCollapse.shift n q (col u) r) u)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The four-party identity uses\n$$S_n^{(q)}=\\frac{1}{(1-n)n^{q-2}}\\log\\left(\\frac{Z_n^{(q)}}{(Z_1^{(q)})^{n^{q-1}}}\\right),$$\nwith natural logarithms of the real quotient (the normalization gives $Z_1^{(q)}=1$). In this formula $q=2,3,4$ and $n=3$.",
+      "id": "entropy",
+      "lean_fragment": "noncomputable def AkellaCollapse.S (n q : ℕ) [NeZero n] {N : ℕ} (col : Fin N → Fin q)\n    (ψ : (Fin N → Fin 2) → ℂ) : ℝ :=\n  1 / (1 - (n : ℝ)) * (1 / (n : ℝ) ^ (q - 2)) *\n    Real.log ((AkellaCollapse.Z n q col ψ / (AkellaCollapse.Z 1 q col ψ) ^ (n ^ (q - 1))).re)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $T_n$ for the sum of the four bipartite cuts $ABC:D,ABD:C,ACD:B,BCD:A$, and $B_n$ for the sum of the three bipartite cuts $AB:CD,AC:BD,AD:BC$, using $S_n^{(2)}$ in each cut. Write $M_n$ for the sum of $S_n^{(3)}$ over the six mergers $AB:C:D,AC:B:D,AD:B:C,BC:A:D,BD:A:C,CD:A:B$. Thus $I_{3,n}=T_n-B_n$ and",
+      "id": "tripartite-information",
+      "lean_fragment": "noncomputable def AkellaCollapse.I3 (n : ℕ) [NeZero n] {N : ℕ} (party : Fin N → Fin 4)\n    (ψ : (Fin N → Fin 2) → ℂ) : ℝ :=\n  AkellaCollapse.S n 2 ((![(0 : Fin 2), 0, 0, 1] : Fin 4 → Fin 2) ∘ party) ψ + -- ABC:D\n    AkellaCollapse.S n 2 ((![(0 : Fin 2), 0, 1, 0] : Fin 4 → Fin 2) ∘ party) ψ + -- ABD:C\n    AkellaCollapse.S n 2 ((![(0 : Fin 2), 1, 0, 0] : Fin 4 → Fin 2) ∘ party) ψ + -- ACD:B\n    AkellaCollapse.S n 2 ((![(1 : Fin 2), 0, 0, 0] : Fin 4 → Fin 2) ∘ party) ψ - -- BCD:A\n    (AkellaCollapse.S n 2 ((![(0 : Fin 2), 0, 1, 1] : Fin 4 → Fin 2) ∘ party) ψ + -- AB:CD\n      AkellaCollapse.S n 2 ((![(0 : Fin 2), 1, 0, 1] : Fin 4 → Fin 2) ∘ party) ψ + -- AC:BD\n      AkellaCollapse.S n 2 ((![(0 : Fin 2), 1, 1, 0] : Fin 4 → Fin 2) ∘ party) ψ) -- AD:BC",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $T_n$ for the sum of the four bipartite cuts $ABC:D,ABD:C,ACD:B,BCD:A$, and $B_n$ for the sum of the three bipartite cuts $AB:CD,AC:BD,AD:BC$, using $S_n^{(2)}$ in each cut. Write $M_n$ for the sum of $S_n^{(3)}$ over the six mergers $AB:C:D,AC:B:D,AD:B:C,BC:A:D,BD:A:C,CD:A:B$. Thus $I_{3,n}=T_n-B_n$ and\n$$\\mathrm{GM}^{(4)}_n=S_n^{(4)}-\\frac13 M_n+\\frac13 T_n-aI_{3,n}.$$",
+      "id": "genuine-multi-entropy",
+      "lean_fragment": "noncomputable def AkellaCollapse.GM4 (n : ℕ) [NeZero n] (a : ℝ) {N : ℕ} (party : Fin N → Fin 4)\n    (ψ : (Fin N → Fin 2) → ℂ) : ℝ :=\n  AkellaCollapse.S n 4 party ψ - 1 / 3 *\n    (AkellaCollapse.S n 3 ((![(0 : Fin 3), 0, 1, 2] : Fin 4 → Fin 3) ∘ party) ψ + -- AB:C:D\n      AkellaCollapse.S n 3 ((![(0 : Fin 3), 1, 0, 2] : Fin 4 → Fin 3) ∘ party) ψ + -- AC:B:D\n      AkellaCollapse.S n 3 ((![(0 : Fin 3), 1, 2, 0] : Fin 4 → Fin 3) ∘ party) ψ + -- AD:B:C\n      AkellaCollapse.S n 3 ((![(1 : Fin 3), 0, 0, 2] : Fin 4 → Fin 3) ∘ party) ψ + -- BC:A:D\n      AkellaCollapse.S n 3 ((![(1 : Fin 3), 0, 2, 0] : Fin 4 → Fin 3) ∘ party) ψ + -- BD:A:C\n      AkellaCollapse.S n 3 ((![(1 : Fin 3), 2, 0, 0] : Fin 4 → Fin 3) ∘ party) ψ) + -- CD:A:B\n    1 / 3 *\n      (AkellaCollapse.S n 2 ((![(0 : Fin 2), 0, 0, 1] : Fin 4 → Fin 2) ∘ party) ψ + -- ABC:D\n        AkellaCollapse.S n 2 ((![(0 : Fin 2), 0, 1, 0] : Fin 4 → Fin 2) ∘ party) ψ + -- ABD:C\n        AkellaCollapse.S n 2 ((![(0 : Fin 2), 1, 0, 0] : Fin 4 → Fin 2) ∘ party) ψ + -- ACD:B\n        AkellaCollapse.S n 2 ((![(1 : Fin 2), 0, 0, 0] : Fin 4 → Fin 2) ∘ party) ψ) - -- BCD:A\n    a * AkellaCollapse.I3 n party ψ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Establish also that for every number of party labels $q\\in\\mathbb N$ and every assignment of the same qubits to those labels, the replica invariant $Z_3^{(q)}$ is a strictly positive real number. In particular, the logarithms used in the four-party identity are defined.",
+      "id": "strict-positivity",
+      "lean_fragment": "      (∀ (q : ℕ) (col : Fin N → Fin q),\n        0 < (AkellaCollapse.Z 3 q col ψ).re ∧ (AkellaCollapse.Z 3 q col ψ).im = 0) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that for every genuine multi-entropy convention parameter $a\\in\\mathbb R$,\n$$\\mathrm{GM}^{(4)}_3(A:B:C:D)=-\\left(a-\\frac19\\right)I_{3,3},$$\nwhere $I_{3,3}$ is the Rényi tripartite information at replica index $3$, defined by Eq. (1) of the paper, and $\\mathrm{GM}^{(4)}_3$ is defined by Eq. (5).",
+      "id": "collapse",
+      "lean_fragment": "      ∀ a : ℝ, AkellaCollapse.GM4 3 a party ψ = -(a - 1 / 9) * AkellaCollapse.I3 3 party ψ",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-2ece04ecc2ed965bfafc5370e19484c725eeb171",
+  "reading": {
+    "en": {
+      "contribution": "The target specifies the collapse equality for every real convention parameter and includes strict positivity of the three-replica contractions for every label assignment. It fixes the paper’s replica convention and the qubit stabilizer domain.",
+      "credit": "Akella, Iizuka and Miyata stated the identity and reported numerical evidence in arXiv:2607.06050v2. They asked for a counting argument in Section VI. The archived TrureTuring result proves the universal qubit identity with positivity.",
+      "motivation": "At replica index three, the four-party genuine multi-entropy of a qubit stabilizer state is determined by bipartite Rényi entropies if the displayed collapse holds. The question asks for a counting explanation of this low-index reduction.",
+      "statement": "Let $N\\in\\mathbb N$ and let $\\psi:(\\{0,1\\}^N)\\to\\mathbb C$ be a normalized pure qubit stabilizer state. Assign each qubit to one of the four labelled parties $A,B,C,D$, allowing empty parties.\n\nProve that for every genuine multi-entropy convention parameter $a\\in\\mathbb R$,\n$$\\mathrm{GM}^{(4)}_3(A:B:C:D)=-\\left(a-\\frac19\\right)I_{3,3},$$\nwhere $I_{3,3}$ is the Rényi tripartite information at replica index $3$, defined by Eq. (1) of the paper, and $\\mathrm{GM}^{(4)}_3$ is defined by Eq. (5).\n\nEstablish also that for every number of party labels $q\\in\\mathbb N$ and every assignment of the same qubits to those labels, the replica invariant $Z_3^{(q)}$ is a strictly positive real number. In particular, the logarithms used in the four-party identity are defined.\n\nThis is the four-party, $n=3$ case of the collapse conjecture in the introduction. In §VI the authors explicitly ask for a counting argument for this case.",
+      "title": "Four-party genuine multi-entropy collapse for stabilizer states at replica index 3 (Akella–Iizuka–Miyata)"
+    },
+    "zh": {
+      "contribution": "固定论文的复制约定与纯量子比特稳定子态定义，对所有实数约定参数陈述四方约化等式，并将任意标签分配的三复制收缩严格正实性列为证明义务。",
+      "credit": "Akella、Iizuka 与 Miyata 在 arXiv:2607.06050v2 陈述约化式、报告数值证据，并在第 VI 节提出计数问题。TrureTuring 的固定声明给出通用量子比特恒等式及正实性的证明。",
+      "motivation": "若所列约化式成立，复制指标为三时，量子比特稳定子态的四方真正多熵完全由二方 Rényi 熵决定。作者询问是否有计数论证解释这项低指标约化。",
+      "statement": "设 $N\\in\\mathbb N$，$\\psi:\\{0,1\\}^N\\to\\mathbb C$ 为归一化纯量子比特稳定子态。将每个量子比特分配到四个带标签的参与方 $A,B,C,D$ 之一，允许空参与方。\n\n证明对任意真正多熵定义中的约定参数 $a\\in\\mathbb R$，均有\n$$\\mathrm{GM}^{(4)}_3(A:B:C:D)=-\\left(a-\\frac19\\right)I_{3,3},$$\n其中 $I_{3,3}$ 是原文式 (1) 定义的复制指标为 $3$ 的 Rényi 三方信息，$\\mathrm{GM}^{(4)}_3$ 由式 (5) 定义。\n\n同时证明，对任意参与方标签数 $q\\in\\mathbb N$ 及将这些量子比特分配到这些标签的任意方式，复制不变量 $Z_3^{(q)}$ 都是严格正实数，因而四方恒等式中出现的对数都有定义。\n\n本题是引言中约化猜想的四方、$n=3$ 情形。作者在第 VI 节明确询问该情形是否存在计数论证。",
+      "title": "Akella–Iizuka–Miyata 的稳定子态四方真正多熵在复制指标 3 时的约化"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-051339-1ADC-AkellaStabilizerMultiEntropyN3Collapse",
+  "review_scope": {
+    "boundary_cases": "Empty labels are permitted. At q equal to zero there is an assignment only for N equal to zero, where Z is one by normalization. At q equal to one the replica lattice is a singleton. At a equal to one ninth the stated right side is zero.",
+    "correspondence": {
+      "conclusion": "Prove the equality with coefficient minus (a minus one ninth) for every real a and supply strict real positivity for all three-replica contractions of the same state.",
+      "correspondence": "The four-label function orders A through D, the offset of a label from one becomes its Fin index, and the complex overlap expands into the explicit sum in Z. The cut and merger functions implement the equations term by term.",
+      "definitions": "Equations (1) and (5) give the cut combination and genuine entropy. Appendix A gives the normalized entropy, replica overlap and shifts. The frozen target uses their computational-basis presentation.",
+      "hypotheses": "Take any finite normalized pure qubit Pauli stabilizer state and any four-label function, including empty parts. These are the universal qubit hypotheses registered in the TrureTuring archive.",
+      "reviewer": "site-review-AYHYcmuhLJvlncCSrJdte9QktkNi9IHPL_rsfd2wS98",
+      "scope": "This review covers the n equals three, four-party equality and its separately identified positivity obligation. The general replica threshold and the toric-code and double-semion questions at n equals four have distinct source coordinates.",
+      "source_statement": "Equation (3) and the n equals three line of equation (15) state the four-party collapse. Section VI explicitly asks for a counting argument. Section III and footnote 1 describe numerical evidence."
+    },
+    "dependencies": "The frozen target imports Mathlib and defines its own matrices, finite contractions and entropy terms. The separate citation proof imports the pinned TrureTuring result and bridges the two phased-Pauli presentations.",
+    "domains": "Natural qubit counts, complex bitstring amplitudes, arbitrary labelled finite allocations, natural q for the ternary contraction, and real a for the identity. The entropy terms use only q equal to two, three or four.",
+    "nonvacuity": "The normalized all-zero computational-basis state is stabilized by the sitewise Pauli Z words for any finite register. Nonempty and empty labels can both occur under the universal assignment.",
+    "preparer": "site-publication-2ece04ecc2ed965bfafc5370e19484c725eeb171",
+    "reviewer": "site-review-AYHYcmuhLJvlncCSrJdte9QktkNi9IHPL_rsfd2wS98",
+    "source_sha256": "2f405a1043260a81ad7ab9a26137e1206384e6042b748a5f3540acbdf5a501e2",
+    "target_digest": "4ffe2971a907742e03e69a6d7d1ca29091ae4e325e8ebfd7065f9b3b46680562"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Sriram Akella",
+      "Norihiro Iizuka",
+      "Akihiro Miyata"
+    ],
+    "locator": "§VI, p. 13 (PDF p. 13), “Whether there is a similar counting argument for n = 3 case is an open question.” The identity is Eq. (3), §I, p. 2, and Eq. (15), §III, p. 5.",
+    "path": "README.md",
+    "prior_credit": "Akella, Iizuka and Miyata stated the reduction in Eq. (3), reported numerical evidence in §III, and posed the counting question in §VI. The fixed TrureTuring declaration proves the universal qubit stabilizer identity and positivity by a structural ternary partition counting argument.",
+    "revision": "2ece04ecc2ed965bfafc5370e19484c725eeb171",
+    "sha256": "2f405a1043260a81ad7ab9a26137e1206384e6042b748a5f3540acbdf5a501e2"
+  },
+  "source_digest": "2f405a1043260a81ad7ab9a26137e1206384e6042b748a5f3540acbdf5a501e2",
+  "sources": {
+    "README.md": {
+      "sha256": "2f405a1043260a81ad7ab9a26137e1206384e6042b748a5f3540acbdf5a501e2"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix\nopen scoped BigOperators\n\nabbrev AkellaCollapse.QubitMatrix := Matrix (Fin 2) (Fin 2) ℂ\n\ndef AkellaCollapse.qubitX : AkellaCollapse.QubitMatrix := !![0, 1; 1, 0]\n\ndef AkellaCollapse.qubitZ : AkellaCollapse.QubitMatrix := !![1, 0; 0, -1]\n\nnoncomputable def AkellaCollapse.qubitY : AkellaCollapse.QubitMatrix :=\n  Complex.I • (AkellaCollapse.qubitX * AkellaCollapse.qubitZ)\n\n/-- The single-qubit identity and Pauli matrices with phases ±1 and ±i. -/\nnoncomputable def AkellaCollapse.pauliSet : Set AkellaCollapse.QubitMatrix :=\n  {A | ∃ c ∈ ({1, -1, Complex.I, -Complex.I} : Set ℂ),\n    A = c • (1 : AkellaCollapse.QubitMatrix) ∨\n      A = c • AkellaCollapse.qubitX ∨\n      A = c • AkellaCollapse.qubitY ∨\n      A = c • AkellaCollapse.qubitZ}\n\n/-- Tensor product of single-qubit operators in the computational basis. -/\ndef AkellaCollapse.tensorOp {N : ℕ} (M : Fin N → AkellaCollapse.QubitMatrix) :\n    Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ :=\n  Matrix.of fun x y => ∏ i, M i (x i) (y i)\n\n/-- A nonzero state whose span is the common +1 eigenspace of finitely many Pauli words. -/\ndef AkellaCollapse.StabilizedBy {N : ℕ}\n    (S : Set AkellaCollapse.QubitMatrix) (ψ : (Fin N → Fin 2) → ℂ) : Prop :=\n  ψ ≠ 0 ∧ ∃ (k : ℕ) (O : Fin k → Fin N → AkellaCollapse.QubitMatrix),\n    (∀ a i, O a i ∈ S) ∧\n    ∀ w, (∀ a, AkellaCollapse.tensorOp (O a) *ᵥ w = w) ↔ ∃ c : ℂ, w = c • ψ\n\n/-- Translation in the coordinate assigned to `c`; the last party acts as the identity. -/\ndef AkellaCollapse.shift (n q : ℕ) (c : Fin q) (r : Fin (q - 1) → ZMod n) :\n    Fin (q - 1) → ZMod n :=\n  fun i => if (i : ℕ) = (c : ℕ) then r i + 1 else r i\n\n/-- The replica contraction on `(ℤ/n)^(q-1)`, with the last party unshifted. -/\nnoncomputable def AkellaCollapse.Z (n q : ℕ) [NeZero n] {N : ℕ} (col : Fin N → Fin q)\n    (ψ : (Fin N → Fin 2) → ℂ) : ℂ :=\n  ∑ x : (Fin (q - 1) → ZMod n) → Fin N → Fin 2,\n    ∏ r : Fin (q - 1) → ZMod n,\n      star (ψ (x r)) * ψ (fun u => x (AkellaCollapse.shift n q (col u) r) u)\n\n/-- The normalized replica multi-entropy, using the real part of the complex quotient. -/\nnoncomputable def AkellaCollapse.S (n q : ℕ) [NeZero n] {N : ℕ} (col : Fin N → Fin q)\n    (ψ : (Fin N → Fin 2) → ℂ) : ℝ :=\n  1 / (1 - (n : ℝ)) * (1 / (n : ℝ) ^ (q - 2)) *\n    Real.log ((AkellaCollapse.Z n q col ψ / (AkellaCollapse.Z 1 q col ψ) ^ (n ^ (q - 1))).re)\n\n/-- The Rényi tripartite information: four singleton cuts minus three pair cuts. -/\nnoncomputable def AkellaCollapse.I3 (n : ℕ) [NeZero n] {N : ℕ} (party : Fin N → Fin 4)\n    (ψ : (Fin N → Fin 2) → ℂ) : ℝ :=\n  AkellaCollapse.S n 2 ((![(0 : Fin 2), 0, 0, 1] : Fin 4 → Fin 2) ∘ party) ψ + -- ABC:D\n    AkellaCollapse.S n 2 ((![(0 : Fin 2), 0, 1, 0] : Fin 4 → Fin 2) ∘ party) ψ + -- ABD:C\n    AkellaCollapse.S n 2 ((![(0 : Fin 2), 1, 0, 0] : Fin 4 → Fin 2) ∘ party) ψ + -- ACD:B\n    AkellaCollapse.S n 2 ((![(1 : Fin 2), 0, 0, 0] : Fin 4 → Fin 2) ∘ party) ψ - -- BCD:A\n    (AkellaCollapse.S n 2 ((![(0 : Fin 2), 0, 1, 1] : Fin 4 → Fin 2) ∘ party) ψ + -- AB:CD\n      AkellaCollapse.S n 2 ((![(0 : Fin 2), 1, 0, 1] : Fin 4 → Fin 2) ∘ party) ψ + -- AC:BD\n      AkellaCollapse.S n 2 ((![(0 : Fin 2), 1, 1, 0] : Fin 4 → Fin 2) ∘ party) ψ) -- AD:BC\n\n/-- The genuine four-party multi-entropy with convention parameter `a`. -/\nnoncomputable def AkellaCollapse.GM4 (n : ℕ) [NeZero n] (a : ℝ) {N : ℕ} (party : Fin N → Fin 4)\n    (ψ : (Fin N → Fin 2) → ℂ) : ℝ :=\n  AkellaCollapse.S n 4 party ψ - 1 / 3 *\n    (AkellaCollapse.S n 3 ((![(0 : Fin 3), 0, 1, 2] : Fin 4 → Fin 3) ∘ party) ψ + -- AB:C:D\n      AkellaCollapse.S n 3 ((![(0 : Fin 3), 1, 0, 2] : Fin 4 → Fin 3) ∘ party) ψ + -- AC:B:D\n      AkellaCollapse.S n 3 ((![(0 : Fin 3), 1, 2, 0] : Fin 4 → Fin 3) ∘ party) ψ + -- AD:B:C\n      AkellaCollapse.S n 3 ((![(1 : Fin 3), 0, 0, 2] : Fin 4 → Fin 3) ∘ party) ψ + -- BC:A:D\n      AkellaCollapse.S n 3 ((![(1 : Fin 3), 0, 2, 0] : Fin 4 → Fin 3) ∘ party) ψ + -- BD:A:C\n      AkellaCollapse.S n 3 ((![(1 : Fin 3), 2, 0, 0] : Fin 4 → Fin 3) ∘ party) ψ) + -- CD:A:B\n    1 / 3 *\n      (AkellaCollapse.S n 2 ((![(0 : Fin 2), 0, 0, 1] : Fin 4 → Fin 2) ∘ party) ψ + -- ABC:D\n        AkellaCollapse.S n 2 ((![(0 : Fin 2), 0, 1, 0] : Fin 4 → Fin 2) ∘ party) ψ + -- ABD:C\n        AkellaCollapse.S n 2 ((![(0 : Fin 2), 1, 0, 0] : Fin 4 → Fin 2) ∘ party) ψ + -- ACD:B\n        AkellaCollapse.S n 2 ((![(1 : Fin 2), 0, 0, 0] : Fin 4 → Fin 2) ∘ party) ψ) - -- BCD:A\n    a * AkellaCollapse.I3 n party ψ\n\n/-- Positivity of all n = 3 replica contractions and the four-party collapse. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (N : ℕ) (party : Fin N → Fin 4) (ψ : (Fin N → Fin 2) → ℂ),\n    AkellaCollapse.StabilizedBy AkellaCollapse.pauliSet ψ → (∑ x : Fin N → Fin 2, ‖ψ x‖ ^ 2) = 1 →\n      (∀ (q : ℕ) (col : Fin N → Fin q),\n        0 < (AkellaCollapse.Z 3 q col ψ).re ∧ (AkellaCollapse.Z 3 q col ψ).im = 0) ∧\n      ∀ a : ℝ, AkellaCollapse.GM4 3 a party ψ = -(a - 1 / 9) * AkellaCollapse.I3 3 party ψ\n",
+    "state": "preparing",
+    "target_digest": "4ffe2971a907742e03e69a6d7d1ca29091ae4e325e8ebfd7065f9b3b46680562"
+  },
+  "target_id": "proposition"
+}
