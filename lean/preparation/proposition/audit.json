@@ -1,0 +1,121 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The four labels are available even if some receive no qubits. Fin 0 also allows an empty register with one basis string.",
+      "clause": "domain",
+      "conclusion": "The same state is used throughout. The four-party assignment enters the equality, and the positivity assertion ranges separately over all label counts and assignments.",
+      "definitions": "Fin N indexes the qubits and Fin 2 indexes the bit values, so an amplitude is a complex function on the full computational basis.",
+      "dependencies": "The qubit state type and the assignment function are fixed locally, using Mathlib finite types and complex amplitudes.",
+      "hypotheses": "Each amplitude satisfies both the phased-Pauli stabilizer predicate and unit squared norm. There is no lattice or partition-shape hypothesis.",
+      "nonvacuity": "The all-zero computational-basis vector at any N has unit norm and is fixed by the individual Pauli Z operators with a one-dimensional common fixed space.",
+      "quantifiers": "For every natural qubit count N, every four-party function, and every complex amplitude on bitstrings, the two hypotheses imply a conjunction.",
+      "scope_and_credit": "The paper tests finite samples and toric-code examples. The universal qubit and empty-party formulation follows the archived TrureTuring claim.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At N equal to zero there are no site factors, so the tensor coefficient is the empty product and the normalized amplitude is a unit complex scalar.",
+      "clause": "stabilizer",
+      "conclusion": "The eigenspace must be exactly the complex line, and both directions of that equivalence appear in StabilizedBy.",
+      "definitions": "The phases are the four fourth roots of unity multiplying I, X, Y or Z. The tensor coefficient is the product of the local matrix entries, and Y is iXZ.",
+      "dependencies": "The target spells out the phased Pauli matrices and uses Mathlib matrix multiplication and complex scalar multiplication.",
+      "hypotheses": "The state is nonzero and the common positive-one eigenspace must equal its complex line. Normalization is a separate hypothesis given by the sum of squared complex norms.",
+      "nonvacuity": "Individual tensor words with Z at one site and identity elsewhere isolate the all-zero bitstring, giving a concrete normalized witness.",
+      "quantifiers": "There exist a finite number k of words and one single-qubit matrix per site per word. The fixed-vector equivalence quantifies over every complex amplitude w.",
+      "scope_and_credit": "The phased-Pauli one-dimensional fixed-space presentation is the pure-qubit scope specified by the fixed TrureTuring claim.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "With one label the index lattice is a singleton. For zero labels there is no c to shift and the truncated exponent still gives a singleton replica lattice.",
+      "clause": "replica-shifts",
+      "conclusion": "The selected coordinate increases by one, the other coordinates are unchanged, and the last label acts as the identity.",
+      "definitions": "The coordinate domain is Fin (q - 1) with truncated natural subtraction, and its values are in ZMod n with addition modulo n.",
+      "dependencies": "The target uses Fin and ZMod from Mathlib and identifies one-based manuscript labels with the corresponding zero-based Lean indices.",
+      "hypotheses": "The assignment uses one label for each qubit, and no replica coordinate exists for the last label.",
+      "nonvacuity": "For q equal to four and n equal to three, each of the first three labels gives a nontrivial translation on a lattice of 27 points.",
+      "quantifiers": "For each positive replica index n and each label c, the shift acts on every replica r indexed by coordinates below q minus one.",
+      "scope_and_credit": "Appendix A equations (A4) through (A6) prescribe the periodic lattice, positive coordinate shifts and identity last permutation.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For a one-point replica lattice all shifts are identities. At q equal to zero an assignment exists only for the empty qubit register.",
+      "clause": "replica-contraction",
+      "conclusion": "This is the basis expansion of the replica permutation overlap. The star, product, sum and coordinate extraction are all explicit in the target.",
+      "definitions": "The first amplitude is complex-conjugated. The coordinate at qubit u in the second amplitude is read at the replica shifted by that qubit label.",
+      "dependencies": "The definition uses the preceding shift, finite sums and products, and the complex conjugation operation star.",
+      "hypotheses": "The contraction uses a complex amplitude in the computational basis and the shared assignment. Its definition requires a nonzero replica index.",
+      "nonvacuity": "When n equals one the expression reduces to the squared norm, which is one for every input meeting the target normalization.",
+      "quantifiers": "The sum ranges over every assignment of a bitstring to each replica and the product includes each replica exactly once.",
+      "scope_and_credit": "Appendix A equation (A3) gives the overlap and equations (A4) through (A6) fix the replica labels and permutations.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The entropy formula in use excludes n equal to one as an entropy index. Its denominator still uses the well-defined contraction at n equal to one.",
+      "clause": "entropy",
+      "conclusion": "Lean takes the real part of the complex quotient before Real.log. For the contractions used here the quotient is already real and strictly positive.",
+      "definitions": "The prefactor is the reciprocal of (1-n) times the reciprocal of n to the power q-2. The quotient denominator raises Z at n equal to one to n to the power q-1.",
+      "dependencies": "The definition uses the same Z for the numerator and denominator, with natural exponents and the real natural logarithm.",
+      "hypotheses": "The two main hypotheses and positivity supply the real logarithm domain. The single-replica contraction equals the squared norm and hence equals one.",
+      "nonvacuity": "For the normalized computational-basis product state each contraction at issue equals one, so the varying party counts give defined real logarithms.",
+      "quantifiers": "The entropy symbols used in the four-party identity are evaluated at n equal to three and q equal to two, three or four.",
+      "scope_and_credit": "Appendix A equation (A2) supplies the entropy definition. The real-part convention in Lean agrees on the stated positive domain.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "If an original label is empty, the same assignment compositions remain defined without dropping or identifying any term.",
+      "clause": "tripartite-information",
+      "conclusion": "I3 adds the four singleton-cut entropies and subtracts the sum of the three balanced-cut entropies, giving the manuscript expression T minus B.",
+      "definitions": "The four singleton cuts are ABC:D, ABD:C, ACD:B and BCD:A. The three balanced cuts are AB:CD, AC:BD and AD:BC.",
+      "dependencies": "The cut entropies are S at q equal to two. Appendix A equation (A7) identifies them with the ordinary bipartite Rényi entropies.",
+      "hypotheses": "The cut entropies use the same normalized pure qubit stabilizer amplitude and replica index through the inherited entropy definition.",
+      "nonvacuity": "The seven cut maps each exist on four labels independently of how many qubits receive each label.",
+      "quantifiers": "For the same N, amplitude and four-party assignment, each cut is obtained by composing that assignment with a function into two labels.",
+      "scope_and_credit": "Equation (1) of Akella, Iizuka and Miyata supplies the tripartite information. I_{3,n} denotes the replica-indexed quantity throughout.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An empty party is retained as an available label, so the displayed linear combination continues to have six merger terms and four singleton terms.",
+      "clause": "genuine-multi-entropy",
+      "conclusion": "GM4 is the full entropy minus one third of the six ternary entropies plus one third of the four singleton-cut entropies minus a times I3.",
+      "definitions": "The six merged pairs are AB, AC, AD, BC, BD and CD. Each merges exactly that pair and leaves the other labelled parties separate.",
+      "dependencies": "The definition reuses the replica entropy S and the cut combination I3. All merger and cut maps are present directly in the frozen Lean target.",
+      "hypotheses": "The four-party term and its coarsenings refer to the same state and replica index. The parameter a is unrestricted over the real numbers.",
+      "nonvacuity": "The six merger maps are explicit and are available for any original assignment, including an assignment occupying all four labels.",
+      "quantifiers": "For every real parameter a, the definition uses one four-party assignment and all six coarsenings specified by its pair mergers.",
+      "scope_and_credit": "The coefficients, list of coarsenings and convention parameter are from equation (5) of the paper.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For q equal to zero and N positive, there is no assignment. For N and q both zero the normalized single empty basis amplitude gives Z equal to one.",
+      "clause": "strict-positivity",
+      "conclusion": "Both strict inequality and zero imaginary part are asserted. Their conjunction supplies a positive real logarithm argument wherever the four-party identity uses it.",
+      "definitions": "The value is the n equal to three complex replica contraction. Its real component must be strictly positive and its imaginary component must vanish.",
+      "dependencies": "The positivity limb uses Z at three, and the entropy logarithms also use the one-replica contraction which is one by normalization.",
+      "hypotheses": "Both the phased-Pauli stabilizer condition and unit squared norm apply. There is no surjectivity requirement or condition on a.",
+      "nonvacuity": "For every positive q, a constant assignment exists. For example, with one label the contraction of a normalized state is one.",
+      "quantifiers": "For each natural q and each function from the same N qubits to q labels, the positivity assertion is universal and independent of the chosen four-party assignment.",
+      "scope_and_credit": "Appendix A defines the contractions. Universal ternary positivity is the supporting formal obligation recorded in TrureTuring issue 13575 and the fixed claim.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The arbitrary real parameter includes a equal to one ninth, where the stated value is zero, and a equal to one third, where the coefficient is minus two ninths.",
+      "clause": "collapse",
+      "conclusion": "The equality has the coefficient minus the quantity a minus one ninth, multiplying the Rényi tripartite information at index three.",
+      "definitions": "The two sides use the same state and partition. I3 is evaluated at replica index three, and GM4 is evaluated at the given convention parameter.",
+      "dependencies": "The equality uses the frozen definitions of GM4 and I3 with the positive-replica domain established by the companion obligation.",
+      "hypotheses": "Only pure normalized qubit stabilizer states are in scope. No Kitaev–Preskill restriction, toric-code geometry or special value of a is imposed.",
+      "nonvacuity": "Normalized product states are covered, and finite qubit stabilizer states with entanglement are also within the quantified domain.",
+      "quantifiers": "The equality holds for every real a after the two state hypotheses, for every natural N and any assignment to the four labelled parties.",
+      "scope_and_credit": "Akella, Iizuka and Miyata state the formula in equations (3) and (15), report numerical tests, and ask for counting in the first question paragraph of Section VI. TrureTuring result gives the universal proof.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "6ddf7769654c6d0c318f31de1c73877d08c7a52e780ada4b05f6fdda5c090d02",
+  "repository": "lean4human/L4H-20261210-051339-1ADC-AkellaStabilizerMultiEntropyN3Collapse",
+  "reviewer_operation": "site-review-AYHYcmuhLJvlncCSrJdte9QktkNi9IHPL_rsfd2wS98",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen manuscript specifies the universal normalized pure-qubit domain, the Pauli fixed-space hypothesis, replica shifts and contraction, the real logarithm domain, the normalized entropy and each cut combination. The two obligations are strict real positivity of Z at index three for all assignments and the four-party identity for every real convention parameter. The identity is the n equals three case of equations (3) and (15) and is the subject of the Section VI counting question. The all-label positivity limb is the supporting obligation explicitly formalized by the TrureTuring archive. The numerical status in the paper, the separate formal solution, and the limits of the four-party scope are recorded in the clause audit.",
+  "source_digest": "2f405a1043260a81ad7ab9a26137e1206384e6042b748a5f3540acbdf5a501e2",
+  "target_id": "proposition"
+}
